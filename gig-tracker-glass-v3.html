@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Gig Tracker">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="shortcut icon" href="icon.png">
+  <title>Gig Tracker Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+  :root {
+    --bg: #05060a;
+    --bg-solid: #14151b; /* solid fallback for behind-glass surfaces */
+    --bg2: rgba(255,255,255,0.06);
+    --bg3: rgba(255,255,255,0.09);
+    --glass-border: rgba(255,255,255,0.12);
+    --glass-highlight: rgba(255,255,255,0.18);
+    --border: rgba(255,255,255,0.08);
+    --text: #ffffff;
+    --text2: #9a9db0;
+    --shadow-soft: 0 10px 30px rgba(0,0,0,0.25), 0 2px 6px rgba(0,0,0,0.15);
+    --shadow-deep: 0 20px 60px rgba(0,0,0,0.35);
+
+    --p-blue: #7aa8ff;
+    --p-green: #66e3a3;
+    --p-purple: #c098ff;
+    --p-orange: #ffb869;
+    --p-red: #ff7a85;
+
+    --accent: var(--p-red);
+    --accent-2: #ff5566;
+    --accent-rgb: 255, 122, 133;
+
+    --radius: 28px;
+    --radius-sm: 18px;
+    --nav-h: 78px;
+
+    --blur: 22px;
+    --blur-strong: 32px;
+  }
+
+  :root.light-mode {
+    --bg: #eef1f8;
+    --bg-solid: #ffffff;
+    --bg2: rgba(255,255,255,0.55);
+    --bg3: rgba(255,255,255,0.7);
+    --glass-border: rgba(255,255,255,0.7);
+    --glass-highlight: rgba(255,255,255,0.9);
+    --border: rgba(0,0,0,0.06);
+    --text: #0e1020;
+    --text2: #6b6d7c;
+    --shadow-soft: 0 10px 30px rgba(80,90,140,0.12), 0 2px 6px rgba(80,90,140,0.06);
+    --shadow-deep: 0 20px 60px rgba(80,90,140,0.18);
+  }
+
+  html,body{
+    height:100%;background:var(--bg);color:var(--text);
+    font-family:'Inter',sans-serif;font-size:15px;
+    -webkit-font-smoothing:antialiased;overscroll-behavior:none;overflow:hidden;
+    transition:background 0.4s, color 0.4s;
+  }
+
+  .aurora-bg{ position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+  .aurora-bg::before, .aurora-bg::after, .aurora-bg span{
+    content:""; position:absolute; border-radius:50%; filter: blur(80px);
+    opacity:0.55; will-change: transform; transition: background 0.6s ease;
+  }
+  .aurora-bg::before{
+    width:480px; height:480px;
+    background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+    top:-120px; left:-100px; animation: float1 18s ease-in-out infinite;
+    opacity:0.4;
+  }
+  .aurora-bg::after{
+    width:420px; height:420px; background: radial-gradient(circle, #b06bff 0%, transparent 70%);
+    bottom:-100px; right:-80px; animation: float2 22s ease-in-out infinite;
+    opacity:0.4;
+  }
+  .aurora-bg span{
+    width:380px; height:380px; background: radial-gradient(circle, #38e0a5 0%, transparent 70%);
+    top:38%; left:50%; transform:translateX(-50%);
+    opacity:0.25; animation: float3 26s ease-in-out infinite;
+  }
+  @keyframes float1{ 0%,100%{transform:translate(0,0) scale(1);} 50%{transform:translate(60px,80px) scale(1.15);} }
+  @keyframes float2{ 0%,100%{transform:translate(0,0) scale(1);} 50%{transform:translate(-70px,-60px) scale(1.1);} }
+  @keyframes float3{ 0%,100%{transform:translate(-50%,0) scale(1);} 50%{transform:translate(-50%,-50px) scale(1.2);} }
+  :root.light-mode .aurora-bg::before{ opacity:0.5; }
+  :root.light-mode .aurora-bg::after{background: radial-gradient(circle, #e0c8ff 0%, transparent 70%); opacity:0.6;}
+  :root.light-mode .aurora-bg span{background: radial-gradient(circle, #a8f5d4 0%, transparent 70%); opacity:0.4;}
+
+  .app{ display:flex;flex-direction:column;height:100dvh;max-width:480px; margin:0 auto;position:relative; z-index:1; overflow:hidden; }
+
+  .header{
+    padding:calc(env(safe-area-inset-top) + 18px) 24px 12px;
+    display:flex;align-items:center;justify-content:space-between;
+    background: linear-gradient(180deg, rgba(5,6,10,0.6) 0%, rgba(5,6,10,0) 100%);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    z-index:10;flex-shrink:0;transition:0.3s;
+  }
+  :root.light-mode .header{ background: linear-gradient(180deg, rgba(238,241,248,0.7) 0%, rgba(238,241,248,0) 100%); }
+  .header-brand{ font-size:10px;font-weight:800;color:var(--text2); letter-spacing:2px;text-transform:uppercase;margin-bottom:4px; }
+  .header-title{
+    font-size:28px;font-weight:800;letter-spacing:-0.6px;
+    background: linear-gradient(135deg, var(--text) 0%, var(--text2) 120%);
+    -webkit-background-clip: text; background-clip:text; -webkit-text-fill-color: transparent;
+  }
+  .header-right{display:flex;align-items:center;gap:12px;}
+
+  .tabs-wrapper{ flex:1; position:relative; overflow:hidden; }
+  .tab-container{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column;
+    transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.25s;
+    will-change: transform;
+  }
+  .tab-container.hidden-left { transform: translateX(-100%); opacity:0; pointer-events:none; }
+  .tab-container.hidden-right { transform: translateX(100%); opacity:0; pointer-events:none; }
+  .tab-container.active { transform: translateX(0); opacity:1; }
+
+  /* Frosted scrollbars */
+  .scroll-area, .pane-scroll, .modal-box, #mygigs-scroll{
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.18) transparent;
+  }
+  .scroll-area::-webkit-scrollbar, .pane-scroll::-webkit-scrollbar, .modal-box::-webkit-scrollbar, #mygigs-scroll::-webkit-scrollbar { width: 6px; }
+  .scroll-area::-webkit-scrollbar-track, .pane-scroll::-webkit-scrollbar-track, .modal-box::-webkit-scrollbar-track, #mygigs-scroll::-webkit-scrollbar-track { background: transparent; }
+  .scroll-area::-webkit-scrollbar-thumb, .pane-scroll::-webkit-scrollbar-thumb, .modal-box::-webkit-scrollbar-thumb, #mygigs-scroll::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.15); border-radius: 10px; backdrop-filter: blur(8px);
+  }
+  :root.light-mode .scroll-area::-webkit-scrollbar-thumb, :root.light-mode .pane-scroll::-webkit-scrollbar-thumb, :root.light-mode .modal-box::-webkit-scrollbar-thumb, :root.light-mode #mygigs-scroll::-webkit-scrollbar-thumb {
+    background: rgba(0,0,0,0.18);
+  }
+
+  #mygigs-scroll{
+    flex:1; overflow-y:auto; overflow-x:hidden;
+    padding: 10px 24px calc(var(--nav-h) + env(safe-area-inset-bottom) + 24px);
+    -webkit-overflow-scrolling:touch;
+  }
+
+  #tab-payments { padding: 8px 24px calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px); gap: 16px; }
+  .split-pane {
+    flex: 1; display: flex; flex-direction: column; min-height: 0;
+    background: var(--bg2);
+    backdrop-filter: blur(var(--blur)) saturate(160%);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(160%);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius); overflow: hidden;
+    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--glass-highlight);
+    position:relative;
+    transition:0.3s;
+  }
+  .split-pane::before{
+    content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+    background: linear-gradient(135deg, rgba(255,255,255,0.10) 0%, transparent 35%);
+  }
+  .pane-header {
+    padding: 18px 22px 14px; display: flex; justify-content: space-between; align-items: center;
+    background: linear-gradient(180deg, rgba(255,255,255,0.04) 0%, transparent 100%);
+    z-index: 2; border-bottom:1px solid var(--border); position:relative;
+  }
+  :root.light-mode .pane-header{ background: linear-gradient(180deg, rgba(255,255,255,0.5) 0%, transparent 100%); }
+  .pane-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding:0 10px; position:relative; z-index:1; }
+
+  .load-more-btn {
+    width: calc(100% - 20px); margin:10px; padding: 14px;
+    background: var(--bg3); backdrop-filter: blur(10px);
+    border-radius: 30px; border: 1px solid var(--glass-border);
+    color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
+    transition: transform 0.18s cubic-bezier(0.18, 0.89, 0.32, 1.28), backdrop-filter 0.2s, background 0.2s;
+  }
+  .load-more-btn:active{ transform:scale(0.96); backdrop-filter: blur(4px); }
+
+  .bottom-controls{
+    position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;
+    z-index:100; padding: 0 16px env(safe-area-inset-bottom);
+    pointer-events:none;
+  }
+  .bottom-nav{
+    pointer-events:auto;
+    height:var(--nav-h);display:flex; padding:0 14px;
+    align-items:center; justify-content:space-around;
+    margin: 0 6px 14px;
+    background: var(--bg2);
+    backdrop-filter: blur(var(--blur-strong)) saturate(180%);
+    -webkit-backdrop-filter: blur(var(--blur-strong)) saturate(180%);
+    border: 1px solid var(--glass-border);
+    border-radius: 32px;
+    box-shadow: var(--shadow-deep), inset 0 1px 0 var(--glass-highlight);
+    position:relative;
+    touch-action: pan-y;
+    user-select:none; -webkit-user-select:none;
+  }
+  .bottom-nav::before{
+    content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+    background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, transparent 40%);
+  }
+  .nav-item{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    color:var(--text2);cursor:pointer;gap:6px;
+    transition:0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    padding:11px 22px; border-radius:22px; position:relative; z-index:1;
+  }
+  .nav-item svg{width:26px;height:26px;fill:currentColor;opacity:0.55; transition:0.3s;}
+  .nav-item.active{
+    background: rgba(255,255,255,0.08);
+    box-shadow: inset 0 1px 0 var(--glass-highlight), 0 4px 12px rgba(0,0,0,0.15);
+  }
+  :root.light-mode .nav-item.active{ background: rgba(255,255,255,0.85); }
+  .nav-item.active svg{opacity:1; fill:var(--active-color); transform:translateY(-2px) scale(1.05);}
+
+  /* --- Cards (Liquid Glass + Specular Highlight + Pressed feedback) --- */
+  .card{
+    background: var(--bg2);
+    backdrop-filter: blur(var(--blur)) saturate(160%);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(160%);
+    border: 1px solid var(--glass-border);
+    border-radius:var(--radius);
+    padding:22px;
+    margin-bottom:16px;
+    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--glass-highlight);
+    position:relative; overflow:hidden;
+    transition: transform 0.25s cubic-bezier(0.18, 0.89, 0.32, 1.28), backdrop-filter 0.25s, box-shadow 0.25s;
+  }
+  .card::before{
+    content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+    background:
+      linear-gradient(135deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.04) 25%, transparent 50%),
+      radial-gradient(ellipse at top left, rgba(255,255,255,0.10) 0%, transparent 45%);
+  }
+  .card::after{
+    content:""; position:absolute;
+    top:-50%; left:-30%; width:60%; height:200%;
+    pointer-events:none;
+    background: linear-gradient(110deg, transparent 40%, rgba(255,255,255,0.06) 50%, transparent 60%);
+    transform: rotate(8deg);
+    border-radius:inherit;
+  }
+  :root.light-mode .card::before{ background: linear-gradient(135deg, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.2) 30%, transparent 55%), radial-gradient(ellipse at top left, rgba(255,255,255,0.5) 0%, transparent 50%); }
+  :root.light-mode .card::after{ background: linear-gradient(110deg, transparent 40%, rgba(255,255,255,0.4) 50%, transparent 60%); }
+
+  /* Chromatic edge — ONLY on cards explicitly marked .chroma (no longer the calendar) */
+  .card.chroma{
+    border: 1px solid transparent;
+    background-image:
+      linear-gradient(var(--bg2), var(--bg2)),
+      conic-gradient(from 200deg at 50% 50%, var(--accent), #b06bff, #38e0a5, var(--accent));
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+  }
+  :root.light-mode .card.chroma{
+    background-image:
+      linear-gradient(var(--bg2), var(--bg2)),
+      conic-gradient(from 200deg at 50% 50%, var(--accent), #b06bff, #38e0a5, var(--accent));
+  }
+
+  .card-label{ font-size:11px;color:var(--text2);text-transform:uppercase; letter-spacing:1.2px;font-weight:800; position:relative; z-index:1; }
+
+  /* Pressed-glass feedback */
+  .card:active,
+  .gig-card:active,
+  .nav-item:active,
+  .btn-primary:active,
+  .btn-secondary:active,
+  .accordion-header:active,
+  .status-btn:active,
+  .action-bar input:active {
+    transform: scale(0.975);
+    backdrop-filter: blur(6px) saturate(120%);
+    -webkit-backdrop-filter: blur(6px) saturate(120%);
+  }
+  .btn-primary, .btn-secondary, .accordion-header {
+    transition: transform 0.18s cubic-bezier(0.18, 0.89, 0.32, 1.28), backdrop-filter 0.18s, box-shadow 0.18s, background 0.25s;
+  }
+
+  /* --- Swipeable List Items --- */
+  /* The wrap has the solid base color so swipe-actions reveal cleanly,
+     but we make sure when the card is at rest it covers everything. */
+  .swipe-wrap{
+    position:relative; overflow:hidden;
+    border-radius:var(--radius-sm); margin-bottom:12px;
+    background: transparent;
+  }
+  .swipe-actions{
+    position:absolute; right:0; top:0; bottom:0; display:flex; z-index:1;
+    border-radius: var(--radius-sm); overflow:hidden;
+    /* Hidden when card is closed: only visible to the right of the card edge */
+    width: 140px;
+  }
+  .swipe-btn{
+    width:70px; display:flex; align-items:center; justify-content:center;
+    color:#fff; font-weight:700; font-size:12px; border:none; cursor:pointer;
+  }
+  .swipe-btn.edit{ background: rgba(80,80,90,0.95); color:var(--text); }
+  .swipe-btn.delete{ background: linear-gradient(135deg, var(--p-red) 0%, #ff5566 100%); }
+
+  /* THE FIX for delete-bleed-through:
+     The gig-card has TWO stacked backgrounds — a solid one underneath (so
+     swipe-actions can't be seen through glass), and the glass layer on top. */
+  .gig-card{
+    position: relative;
+    z-index: 2;
+    display:flex; align-items:center; padding:14px 16px;
+    border-radius: var(--radius-sm);
+    background:
+      linear-gradient(135deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.04) 50%, rgba(255,255,255,0.06) 100%),
+      var(--bg-solid);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.18), inset 0 1px 0 var(--glass-highlight);
+    transition: transform 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    overflow: hidden;
+  }
+  /* Sheen highlight on rows */
+  .gig-card::before{
+    content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+    background: linear-gradient(135deg, rgba(255,255,255,0.10) 0%, transparent 40%);
+  }
+  .gig-card.open{ transform: translateX(-140px); }
+
+  /* Date-based row avatar (day on top, month abbrev below) */
+  .row-avatar {
+    width:50px; height:50px; border-radius:14px;
+    background: linear-gradient(135deg, rgba(var(--accent-rgb),0.22) 0%, rgba(255,255,255,0.06) 100%);
+    border: 1px solid var(--glass-border);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    color:var(--text);
+    flex-shrink:0; margin-right:14px;
+    box-shadow: inset 0 1px 0 var(--glass-highlight);
+    position:relative; z-index:1;
+    line-height:1;
+  }
+  .row-avatar .ra-day  { font-size:18px; font-weight:800; letter-spacing:-0.5px; }
+  .row-avatar .ra-mon  { font-size:9px; font-weight:800; color:var(--text2); margin-top:3px; text-transform:uppercase; letter-spacing:1px; }
+  .row-body {flex:1; min-width:0; position:relative; z-index:1;}
+  .row-title {font-weight:700; font-size:15px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .row-subtitle {font-size:12px; color:var(--text2); margin-top:4px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .row-amount {font-weight:800; font-size:16px; color:var(--text); text-align:right; position:relative; z-index:1;}
+
+  .status-btn {
+    width:34px; height:34px; border-radius:50%;
+    background:var(--bg3);
+    border:1px solid var(--glass-border);
+    display:flex; align-items:center; justify-content:center;
+    margin-left:14px; cursor:pointer;
+    transition:all 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    flex-shrink:0; position:relative; z-index:1;
+  }
+  .status-btn svg {width:18px; height:18px; fill:var(--text2); transition:0.3s;}
+  .status-btn.paid {
+    background: linear-gradient(135deg, var(--p-green) 0%, #4dd190 100%);
+    border-color: var(--p-green);
+    transform:scale(1.08);
+    box-shadow: 0 4px 14px rgba(102,227,163,0.4);
+  }
+  .status-btn.paid svg {fill:#04140b;}
+
+  .stat-table{width:100%;border-collapse:collapse;margin-top:10px; position:relative; z-index:1;}
+  .stat-table td{padding:12px 0;border-bottom:1px solid var(--border);font-size:14px; font-weight:600;}
+  .stat-table tr:last-child td{border-bottom:none;}
+  .stat-val{text-align:right; color:var(--text);}
+
+  .action-bar{display:flex;align-items:center;gap:10px; margin-bottom:14px;}
+  .action-bar input{
+    flex:1;
+    background: var(--bg2);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid var(--glass-border);
+    border-radius:30px;color:var(--text);
+    padding:16px 22px;font-size:14px;outline:none;font-weight:500;
+    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--glass-highlight);
+    transition:0.3s;
+  }
+  .action-bar input::placeholder{color:var(--text2);}
+  .action-bar input:focus{ border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.2); }
+
+  .form-group{margin-bottom:18px;}
+  .form-label{font-size:12px;color:var(--text2);margin-bottom:8px;display:block;font-weight:600; letter-spacing:0.3px;}
+  input[type=text], input[type=number], input[type=date], input[type=time], select{
+    width:100%;
+    background: var(--bg3);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
+    border-radius:18px;color:var(--text);
+    font-size:15px;padding:16px;outline:none;font-weight:500;
+    transition:0.3s;
+  }
+  input:focus, select:focus{ border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.18); }
+
+  .modal-bg{ display:none;position:fixed;inset:0; background:rgba(5,6,10,0.5); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); z-index:1000;align-items:flex-end; }
+  :root.light-mode .modal-bg{background: rgba(238,241,248,0.45);}
+  .modal-bg.open{display:flex;}
+  .modal-box{
+    background: var(--bg2);
+    backdrop-filter: blur(var(--blur-strong)) saturate(180%);
+    -webkit-backdrop-filter: blur(var(--blur-strong)) saturate(180%);
+    border: 1px solid var(--glass-border);
+    border-bottom:none;
+    border-radius:36px 36px 0 0;
+    padding:30px 24px calc(30px + env(safe-area-inset-bottom));
+    width:100%;max-height:90vh;overflow-y:auto;
+    transform:translateY(100%);
+    animation:slideUp 0.35s forwards cubic-bezier(0.1, 0.9, 0.2, 1);
+    box-shadow: var(--shadow-deep), inset 0 1px 0 var(--glass-highlight);
+    position:relative;
+  }
+  .modal-box::before{
+    content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+    background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, transparent 30%);
+  }
+  @keyframes slideUp { to{transform:translateY(0);} }
+
+  .btn-primary{
+    width:100%;padding:18px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+    color:#1a0608;border:none;border-radius:30px;
+    font-size:16px;font-weight:800;cursor:pointer;
+    display:flex;justify-content:center;align-items:center;gap:8px;
+    box-shadow: 0 8px 24px rgba(var(--accent-rgb), 0.35), inset 0 1px 0 rgba(255,255,255,0.4);
+    position:relative; overflow:hidden;
+  }
+  .btn-primary::before{
+    content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+    background: linear-gradient(135deg, rgba(255,255,255,0.35) 0%, transparent 45%);
+  }
+  .btn-secondary{
+    width:100%;padding:18px;
+    background:var(--bg3);
+    backdrop-filter: blur(14px);
+    border:1px solid var(--glass-border);
+    color:var(--text);border-radius:30px;
+    font-size:16px;font-weight:700;cursor:pointer;margin-top:12px;
+  }
+
+  .setting-row{display:flex;justify-content:space-between;align-items:center;padding:16px 0; position:relative; z-index:1;}
+  .switch{position:relative;display:inline-block;width:54px;height:30px;}
+  .switch input{opacity:0;width:0;height:0;}
+  .slider{
+    position:absolute;cursor:pointer;inset:0;
+    background-color:var(--bg3); border:1px solid var(--glass-border);
+    border-radius:34px;transition:.3s;
+  }
+  .slider:before{
+    position:absolute;content:"";height:22px;width:22px;left:3px;bottom:3px;
+    background:#fff;border-radius:50%;transition:.3s;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+  input:checked + .slider{ background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%); border-color: transparent; }
+  input:checked + .slider:before{transform:translateX(24px); background-color:#fff;}
+
+  .accordion-header {
+    width:100%; padding:16px;
+    background: var(--bg3);
+    backdrop-filter: blur(14px);
+    border:1px solid var(--glass-border);
+    border-radius:var(--radius-sm);
+    color:var(--text); font-weight:700;
+    display:flex; justify-content:space-between; align-items:center;
+    cursor:pointer; font-size:14px;
+  }
+  .accordion-content {display:none; padding:16px 0; animation: fadeIn 0.3s; position:relative; z-index:1;}
+  @keyframes fadeIn {from{opacity:0;} to{opacity:1;}}
+
+  /* Calendar collapse */
+  .cal-month-nav, .cal-weekdays { transition: opacity 0.25s, max-height 0.3s, margin 0.25s; overflow: hidden; }
+  .calendar-wrap.collapsed .cal-month-nav { opacity:0; max-height:0; margin:0; }
+  .calendar-wrap.collapsed .cal-weekdays { opacity:0; max-height:0; margin:0; }
+  .calendar-wrap.collapsed .cal-grid { display:flex !important; gap:6px; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:4px; }
+  .calendar-wrap.collapsed .cal-grid > .cal-empty { display:none; }
+  .calendar-wrap.collapsed .cal-grid > .cal-day { flex: 0 0 44px; aspect-ratio: auto !important; height:44px; scroll-snap-align:start; }
+  .calendar-wrap.collapsed .cal-grid::-webkit-scrollbar { height: 0; }
+  .calendar-wrap.collapsed .card.calendar-card { padding: 12px 14px !important; }
+
+  .cal-mini-header { display:none; align-items:center; justify-content:space-between; margin-bottom:8px; position:relative; z-index:1; }
+  .calendar-wrap.collapsed .cal-mini-header { display:flex; }
+  .cal-mini-header .cal-mini-title { font-size:13px; font-weight:800; color:var(--text); letter-spacing:0.3px; }
+  .cal-mini-header .cal-mini-btn { background:none; border:none; color:var(--text2); font-size:12px; font-weight:700; cursor:pointer; padding:4px 8px; border-radius:8px; }
+
+  .cal-day {
+    aspect-ratio:1; border-radius:14px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    position:relative; cursor:pointer; transition:0.2s;
+    color: var(--text);
+  }
+  .cal-day.selected {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+    color:#1a0608;
+    box-shadow: 0 6px 18px rgba(var(--accent-rgb), 0.4), inset 0 1px 0 rgba(255,255,255,0.4);
+  }
+  .cal-day .dot { width:5px; height:5px; border-radius:50%; position:absolute; bottom:6px; background: var(--accent); }
+  .cal-day.selected .dot { background: #1a0608; }
+
+  .empty-state { text-align:center; padding:40px 20px; color:var(--text2); font-size:14px; font-weight:500; }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <div class="aurora-bg"><span></span></div>
+
+  <div class="header">
+    <div>
+      <div class="header-brand">GIG TRACKER</div>
+      <div class="header-title" id="main-title">My Gigs</div>
+    </div>
+    <div class="header-right">
+      <button id="settings-btn" onclick="openModal('settings-modal')" style="background:var(--bg3); border:1px solid var(--glass-border); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); width:44px; height:44px; border-radius:50%; color:var(--text); cursor:pointer; display:flex; align-items:center; justify-content:center; transition:transform 0.2s, backdrop-filter 0.2s; box-shadow: var(--shadow-soft), inset 0 1px 0 var(--glass-highlight);">
+        <svg viewBox="0 0 24 24" style="width:20px; height:20px; fill:currentColor;"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.06-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.73,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.06,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.43-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.49-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="tabs-wrapper" id="tabs-wrapper">
+
+    <div id="tab-mygigs" class="tab-container active">
+      <div id="mygigs-scroll">
+        <div class="calendar-wrap" id="calendar-wrap">
+          <div class="card calendar-card" id="cal-container" style="margin-bottom:16px; padding:18px 20px;"></div>
+        </div>
+        <div class="action-bar">
+          <input type="text" id="search" placeholder="İsim veya mekan ara..." oninput="renderGigsList()"/>
+        </div>
+        <button class="btn-primary" style="margin-bottom:16px;" onclick="openAddSelected()">
+          Yeni Konser Ekle
+        </button>
+        <div id="gig-list"></div>
+      </div>
+    </div>
+
+    <div id="tab-payments" class="tab-container hidden-right">
+      <div class="split-pane">
+        <div class="pane-header"><div class="card-label" style="margin:0; color:var(--p-orange);">Bekleyenler</div></div>
+        <div class="pane-scroll" id="unpaid-list" style="padding-top:10px;"></div>
+      </div>
+      <div class="split-pane">
+        <div class="pane-header"><div class="card-label" style="margin:0; color:var(--p-green);">Ödenenler</div></div>
+        <div class="pane-scroll" id="paid-list" style="padding-top:10px;"></div>
+      </div>
+    </div>
+
+    <div id="tab-analytics" class="tab-container hidden-right">
+      <div class="scroll-area" style="position:absolute; inset:0;">
+        <div class="card" style="padding:16px;">
+          <button class="accordion-header" onclick="toggleAnFilter()">
+            <span>Gelişmiş Analiz Filtresi</span>
+            <svg id="an-chev" viewBox="0 0 24 24" style="width:20px;height:20px;fill:currentColor;transition:0.3s;"><path d="M7 10l5 5 5-5z"/></svg>
+          </button>
+          <div id="an-filter-body" class="accordion-content">
+            <div class="form-group"><label class="form-label">Sanatçı</label><select id="an-f-artist"><option value="">Tümü</option></select></div>
+            <div class="form-group"><label class="form-label">Mekan</label><select id="an-f-venue"><option value="">Tümü</option></select></div>
+            <div style="display:flex;gap:10px;margin-bottom:16px;">
+              <div style="flex:1;"><label class="form-label">Başlangıç</label><input type="date" id="an-f-start"/></div>
+              <div style="flex:1;"><label class="form-label">Bitiş</label><input type="date" id="an-f-end"/></div>
+            </div>
+            <button class="btn-primary" style="padding:14px;" onclick="runAnFilter()">Analiz Et</button>
+            <div id="an-filter-results" style="display:none; margin-top:20px; padding-top:16px; border-top:1px solid var(--border);"></div>
+            <button class="btn-secondary" style="background:transparent; border:none; padding:10px; font-size:13px; margin-top:10px; display:flex; align-items:center; justify-content:center; gap:6px;" onclick="toggleAnFilter()">
+              <svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:currentColor;"><path d="M7 14l5-5 5 5z"/></svg> Kapat
+            </button>
+          </div>
+        </div>
+
+        <div class="card chroma" style="padding:0; overflow:hidden;">
+          <div style="padding:22px 22px 10px; position:relative; z-index:1;">
+            <div class="card-label" style="margin-bottom:4px;">Aylık Gelir Trendi</div>
+            <div style="font-size:12px; color:var(--text2);">Son 6 Ay</div>
+          </div>
+          <canvas id="chart-line" width="400" height="160" style="width:100%; height:160px; display:block; position:relative; z-index:1;"></canvas>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px;">
+          <div class="card" style="margin:0; display:flex; flex-direction:column; justify-content:center;">
+            <div class="card-label" style="margin-bottom:8px;">Bu Ay Toplam</div>
+            <div style="font-size:24px; font-weight:800; color:var(--text); position:relative; z-index:1;" id="an-month-income" data-ticker="0">₺0</div>
+          </div>
+          <div class="card" style="margin:0; display:flex; flex-direction:column; justify-content:center;">
+            <div class="card-label" style="margin-bottom:8px; color:var(--p-orange);">Bekleyen</div>
+            <div style="font-size:24px; font-weight:800; color:var(--text); position:relative; z-index:1;" id="an-pending" data-ticker="0">₺0</div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1.2fr; gap:14px; margin-bottom:16px;">
+          <div class="card" style="margin:0; display:flex; flex-direction:column; align-items:center; padding:20px 10px;">
+            <div class="card-label" style="margin-bottom:16px; text-align:center;">Ödeme Oranı</div>
+            <canvas id="chart-donut" width="100" height="100" style="width:100px; height:100px; position:relative; z-index:1;"></canvas>
+          </div>
+          <div class="card" style="margin:0; padding:18px;">
+            <div class="card-label" style="margin-bottom:12px;">Top 3 Sanatçı</div>
+            <table class="stat-table" id="table-artists" style="margin-top:0;"></table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-label" style="margin-bottom:12px;">Kazandıran Mekanlar (Tümü)</div>
+          <table class="stat-table" id="table-venues"></table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="bottom-controls">
+    <div class="bottom-nav" id="bottom-nav">
+      <div class="nav-item active" data-tab="mygigs" style="--active-color: var(--p-red);" onclick="switchMainTab('mygigs', this)">
+        <svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z"/></svg>
+      </div>
+      <div class="nav-item" data-tab="payments" style="--active-color: var(--p-green);" onclick="switchMainTab('payments', this)">
+        <svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
+      </div>
+      <div class="nav-item" data-tab="analytics" style="--active-color: var(--p-purple);" onclick="switchMainTab('analytics', this)">
+        <svg viewBox="0 0 24 24"><path d="M16,6l2.29,2.29l-4.88,4.88l-4-4L2,16.59L3.41,18l6-6l4,4l6.3-6.29L22,12V6H16z"/></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="gig-modal" class="modal-bg">
+  <div class="modal-box">
+    <div style="font-size:22px;font-weight:800;margin-bottom:24px; position:relative; z-index:1;" id="modal-gig-title">Konser Detayları</div>
+    <input type="hidden" id="f-id" value=""/>
+    <div class="form-group">
+      <label class="form-label">Sanatçı / Grup</label>
+      <input type="text" id="f-with" list="list-artists" autocomplete="off"/>
+      <datalist id="list-artists"></datalist>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Mekan</label>
+      <input type="text" id="f-venue" list="list-venues" autocomplete="off"/>
+      <datalist id="list-venues"></datalist>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tarih</label>
+      <input type="date" id="f-date"/>
+    </div>
+    <div class="form-group" style="display:flex;gap:12px;">
+      <div style="flex:1;"><label class="form-label">Ücret</label><input type="number" id="f-amount"/></div>
+      <div style="width:110px;"><label class="form-label">Döviz</label>
+        <select id="f-currency"><option value="₺">₺ TRY</option><option value="€">€ EUR</option><option value="$">$ USD</option></select>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="saveGig()" style="margin-top:10px;">Kaydet</button>
+    <button class="btn-secondary" onclick="closeModal('gig-modal')">Vazgeç</button>
+  </div>
+</div>
+
+<div id="settings-modal" class="modal-bg">
+  <div class="modal-box">
+    <div style="font-size:22px;font-weight:800;margin-bottom:24px; position:relative; z-index:1;">Ayarlar</div>
+    <div class="card">
+      <div class="setting-row" style="padding:0 0 16px; border-bottom:1px solid var(--border);">
+        <span style="font-weight:600; font-size:15px;">Ses Efektleri</span>
+        <label class="switch"><input type="checkbox" id="set-sound" onchange="toggleSound(this.checked)"><span class="slider"></span></label>
+      </div>
+      <div class="setting-row" style="padding:16px 0 0;">
+        <span style="font-weight:600; font-size:15px;">Karanlık Tema</span>
+        <label class="switch"><input type="checkbox" id="set-dark" onchange="toggleTheme(this.checked)"><span class="slider"></span></label>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label" style="margin-bottom:16px;">Veri Yönetimi</div>
+      <button class="btn-primary" style="margin-top:0; margin-bottom:12px; font-size:14px; padding:16px; background:var(--bg3); color:var(--text); box-shadow:none; border:1px solid var(--glass-border);" onclick="exportData()">Yedeği Dışa Aktar (.json)</button>
+      <label class="btn-secondary" style="display:block; text-align:center; cursor:pointer; font-size:14px; padding:16px; margin-top:0;">
+        Yedeği İçe Aktar (.json)
+        <input type="file" accept=".json" onchange="importData(event)" style="display:none;"/>
+      </label>
+      <button class="btn-secondary" style="font-size:13px; padding:14px; margin-top:8px; color:var(--p-red);" onclick="clearAllData()">Tüm Verileri Sil</button>
+    </div>
+    <button class="btn-secondary" style="margin-top:20px;" onclick="closeModal('settings-modal')">Kapat</button>
+  </div>
+</div>
+
+<script>
+let appData = { gigs: [], autofillArtists: [], autofillVenues: [] };
+let prefs = { sounds: true, darkTheme: true };
+const MONTHS_TR = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+
+const DEMO_SEED = [
+  { id: 1773944904772, date:"2026-03-05", venue:"Bilbo Yalıkavak", withWhom:"Serhat Yaş Project", amount:4000, currency:"₺", status:"paid" },
+  { id: 1773944873736, date:"2026-03-11", venue:"Bilbo Yalıkavak", withWhom:"Serhat Yaş Project", amount:4000, currency:"₺", status:"paid" },
+  { id: 1773944786415, date:"2026-03-20", venue:"Turunç Cafe", withWhom:"Serhat Yaş Project", amount:4000, currency:"₺", status:"paid" },
+  { id: 1773944684200, date:"2026-03-22", venue:"Rixos Premium Bodrum", withWhom:"Serhat Yaş Project", amount:6000, currency:"₺", status:"paid" },
+  { id: 1773945229207, date:"2026-03-23", venue:"Marina Yacht Club", withWhom:"Gamze Sargın", amount:5000, currency:"₺", status:"paid" },
+  { id: 1774955742244, date:"2026-03-25", venue:"Malt Bitez", withWhom:"Gamze Sargın", amount:5000, currency:"₺", status:"paid" },
+  { id: 1774459693275, date:"2026-03-28", venue:"Arkadaşlar İçin", withWhom:"Bate", amount:5000, currency:"₺", status:"paid" },
+  { id: 1773966942322, date:"2026-03-29", venue:"Rixos Premium Bodrum", withWhom:"Serhat Yaş Project", amount:6000, currency:"₺", status:"paid" },
+  { id: 1774541580402, date:"2026-03-30", venue:"Marina Yacht Club", withWhom:"Gamze Sargın", amount:5000, currency:"₺", status:"paid" },
+  { id: 1775132520495, date:"2026-04-03", venue:"Ankara", withWhom:"Şebnem Kesin", amount:8000, currency:"₺", status:"paid" },
+  { id: 1774892689402, date:"2026-04-05", venue:"Rixos Premium Bodrum", withWhom:"Serhat Yaş Project", amount:6000, currency:"₺", status:"unpaid" },
+  { id: 1775408241831, date:"2026-04-06", venue:"Marina Yacht Club", withWhom:"Gamze Sargın", amount:5000, currency:"₺", status:"paid" },
+  { id: 1774955792983, date:"2026-04-08", venue:"Malt Bitez", withWhom:"Gamze Sargın", amount:5000, currency:"₺", status:"paid" },
+  { id: 1774955983832, date:"2026-04-09", venue:"Bodrum Holiday Resort", withWhom:"Serhat Yaş Project", amount:6000, currency:"₺", status:"unpaid" },
+  { id: 1774956036799, date:"2026-04-10", venue:"Turunç Cafe", withWhom:"Serhat Yaş Project", amount:5000, currency:"₺", status:"paid" },
+  { id: 1775850380132, date:"2026-04-11", venue:"Didim", withWhom:"Gizem Türkmen", amount:7000, currency:"₺", status:"unpaid" },
+  { id: 1775408188545, date:"2026-04-12", venue:"Marina Yacht Club", withWhom:"Gamze Sargın", amount:5000, currency:"₺", status:"paid" },
+  { id: 1775408188546, date:"2026-04-19", venue:"Marina Yacht Club", withWhom:"Gamze Sargın", amount:5000, currency:"₺", status:"paid" },
+  { id: 1777055364387, date:"2026-04-19", venue:"Rixos Premium Bodrum", withWhom:"Serhat Yaş Project", amount:6000, currency:"₺", status:"unpaid" },
+  { id: 1777055028175, date:"2026-04-25", venue:"Rixos Premium Bodrum", withWhom:"Büşra Çin", amount:6000, currency:"₺", status:"unpaid" },
+  { id: 1775408188547, date:"2026-04-26", venue:"Marina Yacht Club", withWhom:"Gamze Sargın", amount:5000, currency:"₺", status:"unpaid" },
+  { id: 1777055117755, date:"2026-04-26", venue:"Rixos Premium Bodrum", withWhom:"Serhat Yaş Project", amount:6000, currency:"₺", status:"unpaid" },
+  { id: 1777236611903, date:"2026-04-28", venue:"Plazza Hotel", withWhom:"Gamze Sargın", amount:50, currency:"₺", status:"paid" },
+  { id: 1776707759382, date:"2026-04-30", venue:"La Blanche Island", withWhom:"Serhat Yaş Project", amount:7000, currency:"₺", status:"unpaid" },
+  { id: 1777055211064, date:"2026-05-01", venue:"Bodrum Holiday Resort", withWhom:"Serhat Yaş Project", amount:6000, currency:"₺", status:"unpaid" },
+  { id: 1777055302421, date:"2026-05-02", venue:"Turunç Cafe", withWhom:"Serhat Yaş Project", amount:5000, currency:"₺", status:"unpaid" },
+  { id: 1777497050832, date:"2026-05-04", venue:"Turunç Cafe", withWhom:"Gamze Sargın", amount:5000, currency:"₺", status:"unpaid" },
+  { id: 1778100000001, date:"2026-05-09", venue:"Marina Yacht Club", withWhom:"Gamze Sargın", amount:5000, currency:"₺", status:"paid" },
+  { id: 1778100000002, date:"2026-05-10", venue:"Rixos Premium Bodrum", withWhom:"Serhat Yaş Project", amount:6000, currency:"₺", status:"unpaid" },
+  { id: 1776553385888, date:"2026-05-27", venue:"Plazza Hotel", withWhom:"Serhat Yaş Project", amount:8000, currency:"₺", status:"unpaid" },
+  { id: 1775407985374, date:"2026-07-04", venue:"Wedding Milas", withWhom:"Serhat Yaş Project", amount:0, currency:"₺", status:"unpaid" }
+];
+
+try {
+  const saved = localStorage.getItem('gt_v4_data');
+  if(saved) appData = JSON.parse(saved);
+  if (!appData.gigs || appData.gigs.length === 0) {
+    appData.gigs = DEMO_SEED.slice();
+  }
+  const savedPrefs = localStorage.getItem('gt_v4_prefs');
+  if(savedPrefs) prefs = JSON.parse(savedPrefs);
+} catch(e) { appData.gigs = DEMO_SEED.slice(); }
+
+function saveData() { localStorage.setItem('gt_v4_data', JSON.stringify(appData)); }
+function savePrefs() { localStorage.setItem('gt_v4_prefs', JSON.stringify(prefs)); }
+
+function clearAllData(){
+  if(confirm("Tüm konser verilerini silmek istediğinden emin misin?")){
+    appData = { gigs: [], autofillArtists: [], autofillVenues: [] };
+    saveData(); updateAutofills(); renderAll();
+    closeModal('settings-modal');
+  }
+}
+
+document.getElementById('set-sound').checked = prefs.sounds;
+document.getElementById('set-dark').checked = prefs.darkTheme;
+applyTheme();
+
+function toggleSound(val) { prefs.sounds = val; savePrefs(); }
+function toggleTheme(val) { prefs.darkTheme = val; savePrefs(); applyTheme(); renderAll(); }
+function applyTheme() {
+  if(!prefs.darkTheme) document.documentElement.classList.add('light-mode');
+  else document.documentElement.classList.remove('light-mode');
+}
+
+let audioCtx = null;
+function playSound(type) {
+  if(!prefs.sounds) return;
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  const now = audioCtx.currentTime;
+  if(type === 'success') {
+    osc.frequency.setValueAtTime(500, now); osc.frequency.exponentialRampToValueAtTime(1000, now + 0.1);
+    gain.gain.setValueAtTime(0.1, now); gain.gain.linearRampToValueAtTime(0, now + 0.2);
+    osc.start(now); osc.stop(now + 0.2);
+  } else if(type === 'cash') {
+    osc.type = 'square'; osc.frequency.setValueAtTime(800, now); osc.frequency.setValueAtTime(1200, now + 0.05);
+    gain.gain.setValueAtTime(0.05, now); gain.gain.linearRampToValueAtTime(0, now + 0.3);
+    osc.start(now); osc.stop(now + 0.3);
+  } else if(type === 'click') {
+    osc.type = 'sine'; osc.frequency.setValueAtTime(400, now);
+    gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+    osc.start(now); osc.stop(now + 0.1);
+  }
+}
+
+function exportData(){
+  const blob = new Blob([JSON.stringify(appData)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `gig-tracker-yedek-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+function importData(e){
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    try {
+      const importedData = JSON.parse(ev.target.result);
+      if (Array.isArray(importedData)) { appData.gigs = importedData; appData.autofillArtists = []; appData.autofillVenues = []; }
+      else if (importedData && importedData.gigs) { appData = importedData; }
+      else { throw new Error("Desteklenmeyen format."); }
+      saveData(); updateAutofills(); alert('Yedek başarıyla yüklendi!');
+      closeModal('settings-modal'); renderAll();
+    } catch(err) { alert('Hata: Geçersiz dosya formatı.'); }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+const TAB_ORDER = ['mygigs', 'payments', 'analytics'];
+const TAB_ACCENTS = {
+  mygigs:    { accent: 'var(--p-red)',    accent2: '#ff5566', rgb: '255, 122, 133' },
+  payments:  { accent: 'var(--p-green)',  accent2: '#4dd190', rgb: '102, 227, 163' },
+  analytics: { accent: 'var(--p-purple)', accent2: '#9670ff', rgb: '192, 152, 255' }
+};
+let currentTab = 'mygigs';
+
+function setAccent(tab){
+  const a = TAB_ACCENTS[tab];
+  document.documentElement.style.setProperty('--accent', a.accent);
+  document.documentElement.style.setProperty('--accent-2', a.accent2);
+  document.documentElement.style.setProperty('--accent-rgb', a.rgb);
+}
+
+function switchMainTab(tab, el) {
+  if (tab === currentTab) return;
+  playSound('click');
+  const fromIdx = TAB_ORDER.indexOf(currentTab);
+  const toIdx = TAB_ORDER.indexOf(tab);
+  const direction = toIdx > fromIdx ? 'right' : 'left';
+
+  document.querySelectorAll('.tab-container').forEach(c => {
+    c.classList.remove('active', 'hidden-left', 'hidden-right');
+    if (c.id === 'tab-' + currentTab) {
+      c.classList.add(direction === 'right' ? 'hidden-left' : 'hidden-right');
+    } else if (c.id === 'tab-' + tab) {
+      c.classList.add('active');
+    } else {
+      const idx = TAB_ORDER.indexOf(c.id.replace('tab-',''));
+      c.classList.add(idx < toIdx ? 'hidden-left' : 'hidden-right');
+    }
+  });
+
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const navItem = el || document.querySelector(`.nav-item[data-tab="${tab}"]`);
+  if (navItem) navItem.classList.add('active');
+
+  const titles = { mygigs: 'My Gigs', payments: 'Ödemeler', analytics: 'Dashboard' };
+  document.getElementById('main-title').innerText = titles[tab];
+
+  setAccent(tab);
+  currentTab = tab;
+
+  if(tab === 'payments') { limitUnpaid = 30; limitPaid = 30; renderPayments(); }
+  if(tab === 'mygigs') { renderCalendar(); renderGigsList(); }
+  if(tab === 'analytics') renderAnalytics();
+}
+
+function renderAll() {
+  renderCalendar();
+  renderGigsList();
+  renderPayments();
+  if(currentTab === 'analytics') renderAnalytics();
+}
+
+function openModal(id) { playSound('click'); document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+let selectedDateStr = new Date().toISOString().split('T')[0];
+let currentMonthDate = new Date();
+
+function changeMonth(dir) { playSound('click'); currentMonthDate.setMonth(currentMonthDate.getMonth() + dir); renderCalendar(); }
+function selectDate(dStr) {
+  playSound('click'); selectedDateStr = dStr; renderCalendar();
+  const dayGigs = appData.gigs.filter(g => g.date === dStr);
+  if(dayGigs.length > 0) {
+    const card = document.getElementById('card-' + dayGigs[0].id);
+    if(card) {
+      card.style.transform = 'scale(0.96)';
+      setTimeout(() => { card.style.transform = ''; }, 200);
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+}
+
+function expandCalendar(){
+  document.getElementById('calendar-wrap').classList.remove('collapsed');
+  document.getElementById('mygigs-scroll').scrollTo({top:0, behavior:'smooth'});
+}
+
+function renderCalendar() {
+  const year = currentMonthDate.getFullYear();
+  const month = currentMonthDate.getMonth();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const longMonths = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+
+  let html = `
+    <div class="cal-mini-header">
+      <div class="cal-mini-title">${longMonths[month]} ${year}</div>
+      <button class="cal-mini-btn" onclick="expandCalendar()">Genişlet ▾</button>
+    </div>
+    <div class="cal-month-nav" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; position:relative; z-index:1;">
+      <button onclick="changeMonth(-1)" style="background:none; border:none; color:var(--text); font-size:22px; cursor:pointer; padding:0 10px;">&larr;</button>
+      <div style="font-weight:800; font-size:16px; color:var(--text);">${longMonths[month]} ${year}</div>
+      <button onclick="changeMonth(1)" style="background:none; border:none; color:var(--text); font-size:22px; cursor:pointer; padding:0 10px;">&rarr;</button>
+    </div>
+    <div class="cal-weekdays" style="display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; text-align:center; font-size:11px; color:var(--text2); font-weight:700; margin-bottom:10px; position:relative; z-index:1;">
+      <div>Pz</div><div>Sa</div><div>Ça</div><div>Pe</div><div>Cu</div><div>Ct</div><div>Pz</div>
+    </div>
+    <div class="cal-grid" style="display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; position:relative; z-index:1;">
+  `;
+
+  let firstDay = new Date(year, month, 1).getDay();
+  firstDay = firstDay === 0 ? 6 : firstDay - 1;
+  for(let i=0; i<firstDay; i++) { html += `<div class="cal-empty"></div>`; }
+
+  for(let i=1; i<=daysInMonth; i++) {
+    const dStr = `${year}-${String(month+1).padStart(2,'0')}-${String(i).padStart(2,'0')}`;
+    const hasGigs = appData.gigs.some(g => g.date === dStr);
+    const isSelected = dStr === selectedDateStr;
+    html += `
+      <div class="cal-day ${isSelected ? 'selected' : ''}" onclick="selectDate('${dStr}')">
+        <span style="font-size:14px; font-weight:700;">${i}</span>
+        ${hasGigs ? `<div class="dot"></div>` : ''}
+      </div>
+    `;
+  }
+  html += `</div>`;
+  document.getElementById('cal-container').innerHTML = html;
+
+  setTimeout(() => {
+    const calWrap = document.getElementById('calendar-wrap');
+    if (calWrap.classList.contains('collapsed')) {
+      const selectedEl = document.querySelector('#cal-container .cal-day.selected');
+      if (selectedEl) selectedEl.scrollIntoView({ behavior:'auto', block:'nearest', inline:'center' });
+    }
+  }, 10);
+}
+
+function updateAutofills() {
+  const artists = new Set(appData.autofillArtists);
+  const venues = new Set(appData.autofillVenues);
+  appData.gigs.forEach(g => {
+    if(g.withWhom) artists.add(g.withWhom);
+    if(g.venue) venues.add(g.venue);
+  });
+  appData.autofillArtists = Array.from(artists);
+  appData.autofillVenues = Array.from(venues);
+  document.getElementById('list-artists').innerHTML = appData.autofillArtists.map(a => `<option value="${a}">`).join('');
+  document.getElementById('list-venues').innerHTML = appData.autofillVenues.map(v => `<option value="${v}">`).join('');
+  const anA = document.getElementById('an-f-artist');
+  if(anA) anA.innerHTML = '<option value="">Tümü</option>' + appData.autofillArtists.map(a => `<option value="${a}">${a}</option>`).join('');
+  const anV = document.getElementById('an-f-venue');
+  if(anV) anV.innerHTML = '<option value="">Tümü</option>' + appData.autofillVenues.map(v => `<option value="${v}">${v}</option>`).join('');
+}
+
+function openAddSelected() {
+  document.getElementById('modal-gig-title').innerText = "Yeni Konser Ekle";
+  document.getElementById('f-id').value = '';
+  document.getElementById('f-date').value = selectedDateStr;
+  document.getElementById('f-with').value = ''; document.getElementById('f-venue').value = ''; document.getElementById('f-amount').value = '';
+  updateAutofills(); openModal('gig-modal');
+}
+
+function openEdit(id) {
+  const gig = appData.gigs.find(g => g.id === id);
+  if(!gig) return;
+  document.getElementById('modal-gig-title').innerText = "Konseri Düzenle";
+  document.getElementById('f-id').value = gig.id;
+  document.getElementById('f-with').value = gig.withWhom || '';
+  document.getElementById('f-venue').value = gig.venue || '';
+  document.getElementById('f-date').value = gig.date;
+  document.getElementById('f-amount').value = gig.amount || '';
+  document.getElementById('f-currency').value = gig.currency || '₺';
+  updateAutofills(); openModal('gig-modal');
+}
+
+function saveGig() {
+  const idStr = document.getElementById('f-id').value;
+  const gig = {
+    id: idStr ? parseInt(idStr) : Date.now(),
+    withWhom: document.getElementById('f-with').value,
+    venue: document.getElementById('f-venue').value,
+    date: document.getElementById('f-date').value,
+    amount: parseFloat(document.getElementById('f-amount').value) || 0,
+    currency: document.getElementById('f-currency').value,
+    status: idStr ? appData.gigs.find(g => g.id == idStr).status : 'unpaid'
+  };
+  if(!gig.venue && !gig.withWhom) return alert("Sanatçı veya Mekan girmelisiniz.");
+  if(idStr) { const idx = appData.gigs.findIndex(g => g.id == idStr); appData.gigs[idx] = gig; }
+  else { appData.gigs.push(gig); }
+  saveData(); updateAutofills();
+  selectedDateStr = gig.date;
+  const dParts = gig.date.split('-');
+  currentMonthDate = new Date(dParts[0], dParts[1] - 1, 1);
+  playSound('success'); closeModal('gig-modal'); renderAll();
+  setTimeout(() => selectDate(selectedDateStr), 100);
+}
+
+function deleteGig(id) {
+  appData.gigs = appData.gigs.filter(g => g.id !== id);
+  saveData(); playSound('click'); renderAll();
+}
+
+// Row swipe (per-row)
+let rowStartX, rowCurrentX, rowStartY, rowSwipeLocked = false;
+function ts(e){ rowStartX = e.touches[0].clientX; rowCurrentX = rowStartX; rowStartY = e.touches[0].clientY; rowSwipeLocked = false;
+  document.querySelectorAll('.gig-card.open').forEach(c => { if(c !== e.currentTarget.querySelector('.gig-card')) c.classList.remove('open'); });
+}
+function tm(e){
+  rowCurrentX = e.touches[0].clientX;
+  const dx = Math.abs(rowCurrentX - rowStartX);
+  const dy = Math.abs(e.touches[0].clientY - rowStartY);
+  if (!rowSwipeLocked && dx > 8 && dx > dy) { rowSwipeLocked = true; }
+}
+function te(e, wrap){
+  const card = wrap.querySelector('.gig-card');
+  if(rowStartX - rowCurrentX > 40) card.classList.add('open');
+  else if(rowCurrentX - rowStartX > 40) card.classList.remove('open');
+}
+
+function dateAvatarHTML(dateStr){
+  if(!dateStr) return `<div class="ra-day">?</div>`;
+  const parts = dateStr.split('-');
+  const day = parts[2] ? String(parseInt(parts[2],10)) : '?';
+  const monIdx = parts[1] ? parseInt(parts[1],10) - 1 : -1;
+  const mon = (monIdx >=0 && monIdx < 12) ? MONTHS_TR[monIdx] : '';
+  return `<div class="ra-day">${day}</div><div class="ra-mon">${mon}</div>`;
+}
+
+function createRowHTML(g, showActionBtn = false) {
+  const dateStr = g.date === selectedDateStr ? `<span style="color:var(--accent);">${g.date}</span>` : g.date;
+  let actionBtn = '';
+  if (showActionBtn) {
+    const isPaid = g.status === 'paid';
+    actionBtn = `<div class="status-btn ${isPaid ? 'paid' : ''}" onclick="togglePaidStatus(${g.id})"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>`;
+  }
+  return `
+    <div class="swipe-wrap" ontouchstart="ts(event)" ontouchmove="tm(event)" ontouchend="te(event, this)">
+      <div class="swipe-actions">
+        <button class="swipe-btn edit" onclick="openEdit(${g.id})">Düzenle</button>
+        <button class="swipe-btn delete" onclick="deleteGig(${g.id})">Sil</button>
+      </div>
+      <div class="gig-card" id="card-${g.id}">
+        <div class="row-avatar">${dateAvatarHTML(g.date)}</div>
+        <div class="row-body">
+          <div class="row-title">${g.venue || 'Mekan Belirtilmedi'}</div>
+          <div class="row-subtitle">${g.withWhom || '-'} • ${dateStr}</div>
+        </div>
+        <div class="row-amount">${g.currency}${g.amount}</div>
+        ${actionBtn}
+      </div>
+    </div>
+  `;
+}
+
+function renderGigsList() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const list = appData.gigs
+    .filter(g => (g.venue||'').toLowerCase().includes(q) || (g.withWhom||'').toLowerCase().includes(q))
+    .sort((a,b) => b.date.localeCompare(a.date));
+  document.getElementById('gig-list').innerHTML = list.map(g => createRowHTML(g, false)).join('') || '<div class="empty-state">Kayıt bulunamadı.</div>';
+}
+
+let limitUnpaid = 30; let limitPaid = 30;
+function renderPayments() {
+  const unpaidAll = appData.gigs.filter(g => g.status === 'unpaid').sort((a,b) => a.date.localeCompare(b.date));
+  const paidAll = appData.gigs.filter(g => g.status === 'paid').sort((a,b) => b.date.localeCompare(a.date));
+  const unpaidToShow = unpaidAll.slice(0, limitUnpaid);
+  const paidToShow = paidAll.slice(0, limitPaid);
+  let upHTML = unpaidToShow.map(g => createRowHTML(g, true)).join('');
+  if (unpaidAll.length > limitUnpaid) upHTML += `<button class="load-more-btn" onclick="loadMore('unpaid')">Devamını Göster (${unpaidAll.length - limitUnpaid})</button>`;
+  else if (unpaidAll.length === 0) upHTML = '<div class="empty-state" style="padding:20px;">Bekleyen ödeme yok!</div>';
+  let pHTML = paidToShow.map(g => createRowHTML(g, true)).join('');
+  if (paidAll.length > limitPaid) pHTML += `<button class="load-more-btn" onclick="loadMore('paid')">Devamını Göster (${paidAll.length - limitPaid})</button>`;
+  else if (paidAll.length === 0) pHTML = '<div class="empty-state" style="padding:20px;">Henüz ödenmiş kayıt yok.</div>';
+  document.getElementById('unpaid-list').innerHTML = upHTML;
+  document.getElementById('paid-list').innerHTML = pHTML;
+}
+function loadMore(type) { playSound('click'); if (type === 'unpaid') limitUnpaid += 30; if (type === 'paid') limitPaid += 30; renderPayments(); }
+function togglePaidStatus(id) {
+  const gig = appData.gigs.find(g => g.id === id);
+  if(gig) {
+    gig.status = gig.status === 'paid' ? 'unpaid' : 'paid';
+    if(gig.status === 'paid') playSound('cash'); else playSound('click');
+    saveData(); renderAll();
+  }
+}
+
+function toggleAnFilter() {
+  playSound('click');
+  const body = document.getElementById('an-filter-body');
+  const chev = document.getElementById('an-chev');
+  if (body.style.display === 'none' || body.style.display === '') {
+    body.style.display = 'block'; chev.style.transform = 'rotate(-180deg)';
+  } else { body.style.display = 'none'; chev.style.transform = 'rotate(0deg)'; }
+}
+
+function runAnFilter() {
+  playSound('click');
+  const a = document.getElementById('an-f-artist').value;
+  const v = document.getElementById('an-f-venue').value;
+  const s = document.getElementById('an-f-start').value;
+  const e = document.getElementById('an-f-end').value;
+  let list = appData.gigs;
+  if(a) list = list.filter(g => g.withWhom === a);
+  if(v) list = list.filter(g => g.venue === v);
+  if(s) list = list.filter(g => g.date >= s);
+  if(e) list = list.filter(g => g.date <= e);
+  let total = 0, paid = 0, count = list.length;
+  list.forEach(g => { total += g.amount; if(g.status === 'paid') paid += g.amount; });
+  const resDiv = document.getElementById('an-filter-results');
+  const curSym = appData.gigs.length ? (appData.gigs[0].currency||'₺') : '₺';
+  resDiv.style.display = 'block';
+  resDiv.innerHTML = `
+    <div style="font-size:11px; color:var(--p-purple); text-transform:uppercase; font-weight:800; margin-bottom:12px;">Analiz Sonucu (${count} Konser)</div>
+    <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+      <span style="color:var(--text2); font-weight:600;">Toplam Ciro:</span>
+      <span style="color:var(--text); font-weight:800;">${curSym}${total.toLocaleString()}</span>
+    </div>
+    <div style="display:flex; justify-content:space-between;">
+      <span style="color:var(--text2); font-weight:600;">Tahsil Edilen:</span>
+      <span style="color:var(--p-green); font-weight:800;">${curSym}${paid.toLocaleString()}</span>
+    </div>
+  `;
+}
+
+function animateNumber(el, target, prefix='', duration=900){
+  const startVal = parseFloat(el.dataset.ticker || '0');
+  const start = performance.now();
+  el.dataset.ticker = target;
+  function frame(t){
+    const elapsed = t - start;
+    const progress = Math.min(elapsed/duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = startVal + (target - startVal) * eased;
+    el.innerText = prefix + Math.round(current).toLocaleString();
+    if (progress < 1) requestAnimationFrame(frame);
+    else el.innerText = prefix + Math.round(target).toLocaleString();
+  }
+  requestAnimationFrame(frame);
+}
+
+function renderAnalytics() {
+  const today = new Date();
+  const currentMonthStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
+  let monthIncome = 0; let totalPending = 0;
+  let paidAmt = 0; let unpaidAmt = 0;
+  const venueStats = {}; const artistStats = {};
+  const last6Months = []; const lineData = [];
+  for(let i=5; i>=0; i--) {
+    let d = new Date(today.getFullYear(), today.getMonth()-i, 1);
+    let key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    last6Months.push({key: key, label: MONTHS_TR[d.getMonth()]});
+    lineData.push(0);
+  }
+  appData.gigs.forEach(g => {
+    if(g.status === 'unpaid') { totalPending += g.amount; unpaidAmt += g.amount; }
+    if(g.status === 'paid') paidAmt += g.amount;
+    if(g.date.startsWith(currentMonthStr) && g.status === 'paid') monthIncome += g.amount;
+    if(g.status === 'paid') {
+      const gMo = g.date.substring(0,7);
+      const idx = last6Months.findIndex(m => m.key === gMo);
+      if(idx !== -1) lineData[idx] += g.amount;
+    }
+    const v = g.venue || 'Diğer'; const a = g.withWhom || 'Diğer';
+    venueStats[v] = (venueStats[v] || 0) + g.amount;
+    artistStats[a] = (artistStats[a] || 0) + g.amount;
+  });
+  const curSym = appData.gigs.length ? (appData.gigs[0].currency||'₺') : '₺';
+  animateNumber(document.getElementById('an-month-income'), monthIncome, curSym);
+  animateNumber(document.getElementById('an-pending'), totalPending, curSym);
+  const topVenues = Object.entries(venueStats).sort((a,b) => b[1]-a[1]).slice(0,5);
+  document.getElementById('table-venues').innerHTML = topVenues.map(([v, amt]) => `<tr><td>${v}</td><td class="stat-val">${curSym}${amt.toLocaleString()}</td></tr>`).join('') || '<tr><td style="color:var(--text2)">Veri yok</td></tr>';
+  const topArtists = Object.entries(artistStats).sort((a,b) => b[1]-a[1]).slice(0,3);
+  document.getElementById('table-artists').innerHTML = topArtists.map(([a, amt]) => `<tr><td>${a}</td><td class="stat-val">${curSym}${amt.toLocaleString()}</td></tr>`).join('') || '<tr><td style="color:var(--text2)">Veri yok</td></tr>';
+  drawLineChart('chart-line', last6Months.map(m=>m.label), lineData);
+  drawDonutChart('chart-donut', paidAmt, unpaidAmt);
+}
+
+function getCssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+function drawLineChart(canvasId, labels, data) {
+  const canvas = document.getElementById(canvasId);
+  const ctx = canvas.getContext('2d');
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * 2; canvas.height = rect.height * 2;
+  ctx.scale(2,2);
+  const w = rect.width; const h = rect.height;
+  ctx.clearRect(0,0,w,h);
+  const maxVal = Math.max(...data, 100);
+  const padding = 20;
+  const chartW = w - (padding * 2);
+  const chartH = h - 40;
+  const spacing = chartW / Math.max(data.length - 1, 1);
+  let points = data.map((val, i) => ({ x: padding + (i * spacing), y: (padding + chartH) - ((val / maxVal) * chartH) }));
+  const lineColor = getCssVar('--p-purple') || '#c098ff';
+  const gridColor = getCssVar('--border') || 'rgba(255,255,255,0.05)';
+  const textColor = getCssVar('--text2') || '#9a9db0';
+  ctx.strokeStyle = gridColor; ctx.lineWidth = 1;
+  points.forEach(p => { ctx.beginPath(); ctx.moveTo(p.x, padding); ctx.lineTo(p.x, padding + chartH); ctx.stroke(); });
+  ctx.beginPath(); ctx.moveTo(points[0].x, points[0].y);
+  for(let i=0; i<points.length-1; i++){ let xc = (points[i].x + points[i+1].x) / 2; let yc = (points[i].y + points[i+1].y) / 2; ctx.quadraticCurveTo(points[i].x, points[i].y, xc, yc); }
+  ctx.lineTo(points[points.length-1].x, points[points.length-1].y);
+  ctx.lineTo(points[points.length-1].x, padding + chartH);
+  ctx.lineTo(points[0].x, padding + chartH);
+  ctx.closePath();
+  function hexToRgb(hex) { var result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex); return result ? `${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)}` : '192, 152, 255'; }
+  const rgb = hexToRgb(lineColor);
+  let gradient = ctx.createLinearGradient(0, padding, 0, padding + chartH);
+  gradient.addColorStop(0, `rgba(${rgb}, 0.55)`);
+  gradient.addColorStop(1, `rgba(${rgb}, 0)`);
+  ctx.fillStyle = gradient; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(points[0].x, points[0].y);
+  for(let i=0; i<points.length-1; i++){ let xc = (points[i].x + points[i+1].x) / 2; let yc = (points[i].y + points[i+1].y) / 2; ctx.quadraticCurveTo(points[i].x, points[i].y, xc, yc); }
+  ctx.lineTo(points[points.length-1].x, points[points.length-1].y);
+  ctx.strokeStyle = lineColor; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = textColor; ctx.font = '600 11px sans-serif'; ctx.textAlign = 'center';
+  points.forEach((p, i) => { ctx.fillText(labels[i], p.x, h - 5); });
+}
+
+function drawDonutChart(canvasId, paid, unpaid) {
+  const canvas = document.getElementById(canvasId);
+  const ctx = canvas.getContext('2d');
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * 2; canvas.height = rect.height * 2;
+  ctx.scale(2,2);
+  const size = rect.width; const half = size/2;
+  ctx.clearRect(0,0,size,size);
+  const colGreen = getCssVar('--p-green') || '#66e3a3';
+  const colPurple = getCssVar('--p-purple') || '#c098ff';
+  const textCol = getCssVar('--text') || '#fff';
+  const total = paid + unpaid;
+  if(total === 0) {
+    ctx.beginPath(); ctx.arc(half, half, half-4, 0, 2*Math.PI); ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fill();
+    return;
+  }
+  let startAngle = -Math.PI/2;
+  const slices = [{val: paid, col: colGreen}, {val: unpaid, col: colPurple}];
+  slices.forEach(slice => {
+    let sliceAngle = (slice.val / total) * 2 * Math.PI;
+    ctx.beginPath(); ctx.moveTo(half, half);
+    ctx.arc(half, half, half, startAngle, startAngle + sliceAngle);
+    ctx.fillStyle = slice.col; ctx.fill();
+    startAngle += sliceAngle;
+  });
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.beginPath(); ctx.arc(half, half, half-14, 0, 2*Math.PI); ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+  let percent = Math.round((paid/total)*100);
+  ctx.fillStyle = textCol; ctx.font = '800 18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('%'+percent, half, half);
+}
+
+// Collapsing calendar
+const mygigsScroll = document.getElementById('mygigs-scroll');
+const calWrap = document.getElementById('calendar-wrap');
+mygigsScroll.addEventListener('scroll', () => {
+  const y = mygigsScroll.scrollTop;
+  if (y > 60 && !calWrap.classList.contains('collapsed')) {
+    calWrap.classList.add('collapsed');
+  } else if (y < 20 && calWrap.classList.contains('collapsed')) {
+    calWrap.classList.remove('collapsed');
+  }
+});
+
+// --- SWIPE ON BOTTOM NAV ONLY (with corrected direction) ---
+// User intent: swipe right on nav => go forward (next tab)
+//              swipe left on nav  => go back (previous tab)
+const bottomNav = document.getElementById('bottom-nav');
+let navSwipeStartX = 0, navSwipeStartY = 0, navTracking = false;
+bottomNav.addEventListener('touchstart', (e) => {
+  navSwipeStartX = e.touches[0].clientX;
+  navSwipeStartY = e.touches[0].clientY;
+  navTracking = true;
+}, { passive: true });
+bottomNav.addEventListener('touchend', (e) => {
+  if (!navTracking) return;
+  navTracking = false;
+  const dx = e.changedTouches[0].clientX - navSwipeStartX;
+  const dy = e.changedTouches[0].clientY - navSwipeStartY;
+  if (Math.abs(dx) < 40) return;
+  if (Math.abs(dy) > Math.abs(dx)) return;
+  const idx = TAB_ORDER.indexOf(currentTab);
+  if (dx > 0 && idx < TAB_ORDER.length - 1) {
+    // swipe right => forward
+    switchMainTab(TAB_ORDER[idx + 1]);
+  } else if (dx < 0 && idx > 0) {
+    // swipe left => back
+    switchMainTab(TAB_ORDER[idx - 1]);
+  }
+}, { passive: true });
+
+// Init
+updateAutofills();
+setAccent('mygigs');
+renderCalendar();
+renderGigsList();
+renderPayments();
+</script>
+
+</body>
+</html>
